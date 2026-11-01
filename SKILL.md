@@ -1,0 +1,70 @@
+---
+name: learning-retention
+description: Add or adapt learning-retention features (pace, a Complete button on every item, streaks, forecasts, badges, spaced review, opt-in reminders, a completion diary, and days-ago recency) to a lesson-based learning app without changing its stack or storage style.
+---
+
+# Learning retention
+
+Use this skill when adding habit and return-loop features to a lesson-based learning app: a user-set daily pace, a visible Complete button on every item, a welcome popover on load, fixed corner buttons for progress and the diary, streaks with a 30-day activity strip, a finish-date forecast, light badges or XP, spaced review of missed questions, an opt-in daily reminder, a completion diary, and days-ago recency on lessons and categories.
+
+Do not start a new app with this skill. Adapt the features to the app already in front of you. Never upgrade dependencies. Never treat scrolling, time on page, or "opened the lesson" as completion.
+
+## 1. Detect (do this first)
+
+Read the app before writing code. Record answers; reuse what exists.
+
+**Units.** Find every completable learner-facing item in **every section**, not only one list or path. A unit may be a lesson, guide, chapter, passage stage, video lesson, drill group, academy unit, problem, coaching session, game, or an item in a curated list. If the app has several sections (for example curated lists *and* topic or company lists), every item in every section counts as one unit. How is it defined — JSON, Markdown, a catalog, a database? What is the stable id? What categories or sections does it sit under (a path such as Section > Category)? The same item may appear in several lists: count it **once**, keyed by that stable id. Re-completing an already completed unit counts toward today's pace and updates its `completedAt`, but it does not increase the unique-completed total. What is a module or course (chapter, path, curriculum, level, or a category a forecast can name)?
+
+**Completion today.** Search for an explicit complete control (`Mark complete`, `Mark done`, `Mark Read complete`, and similar). Also search for implicit completion: block-expanded, `_viewed`, `guideRead`, "visited", quiz submitted, walk finished, `masteredAt`. Note the difference: implicit signals may stay as a progress percentage, but retention (pace, streak, forecast, "done for today") must use an explicit completion event.
+
+**Storage today.** Find the existing progress store. Prefer one versioned `localStorage` key already used by the app. If the app already persists progress on the server (API, PHP session, cookie-mirrored learner id, file under a learner directory), keep using that path and send retention fields with the rest of the progress payload. Do not add a new backend, login, or database. Do not add IndexedDB if the app is on `localStorage`. Do not invent a second source of truth.
+
+**Retention today.** Note any streak, badge, XP, Today card, Continue button, exam-date pace (minutes/day), spaced review, notification code, completion history, diary, or days-ago labels. Extend those; do not replace them. Style the retention UI in the app's design system (a quiet brutalist app gets a quiet brutalist popover, not confetti or a mascot).
+
+**Gaps to flag.** If there is no clear completable unit (a design workspace, a hub, or a timer), say so and map the closest unit, or stop and ask before forcing a lesson model. A problem or item browser that only tracks "visited" can still use this skill: treat each item in every section as a unit, and add an explicit complete. Visited is not complete.
+
+## 2. Storage
+
+Reuse the existing store. Add a `retention` object (name may match the app's style) inside that document. If the key is already versioned, bump the version and migrate. If the app has no progress store, add one versioned key named like `<app-slug>_progress_v1`.
+
+Suggested shape (adapt field names to the app; keep unknown keys):
+
+```json
+{
+  "version": 2,
+  "retention": {
+    "pace": { "lessonsPerDay": 1, "quizzesPerDay": 0 },
+    "completions": {
+      "<unitId>": {
+        "completedAt": "2026-11-26T09:00:00-08:00",
+        "source": "button|quiz",
+        "perfect": false,
+        "title": "Two Sum",
+        "categoryPath": ["Practice", "Arrays"],
+        "score": null
+      }
+    },
+    "history": [
+      { "unitId": "<unitId>", "at": "…", "kind": "lesson|quiz", "title": "…", "categoryPath": ["Practice", "Arrays"], "score": null, "perfect": false }
+    ],
+    "lastCompletedAt": "…",
+    "lastUnitId": "<unitId>",
+    "streak": { "days": ["2026-11-24"], "freezesUsed": [], "best": 0 },
+    "badges": { "earned": {}, "xp": 0, "level": 1 },
+    "review": { "<questionId>": { "dueOn": "2026-11-27", "intervalDays": 1, "wrongAt": "…" } },
+    "reminder": { "enabled": false, "permission": "default|granted|denied|unsupported", "time": "19:00", "lastPromptedAt": null },
+    "weekStartedOn": "2026-11-23"
+  }
+}
+```
+
+Rules:
+
+- Corrupt or unknown-future JSON resets to fresh with a `recovery` flag if the app already uses that pattern; otherwise fall back to defaults without wiping unrelated progress keys.
+- Migrate older versions in one place (the existing schema helper, if any). Never throw on load.
+- The `history` array is the completion log, not a done flag. Each event stores unit id, title, category path, `completedAt` (`at`), and an optional score. The `completions` map is the unique record per unit id (latest date, title, path, score).
+- Completions are append-mostly: a later complete updates `completedAt` (and title, path, and score if known) but does not delete history; it may append a new history row. A confirmed curriculum reset may clear retention for that curriculum only.
+- Re-completing a unit counts toward today's pace and refreshes its date, but the unique-completed total stays the same.
+- Migrate flag-only or `completedAt`-only stores: keep existing dates, look up title and category path from the current catalog when possible, and leave those fields empty when they cannot be recovered. Do not drop entries.
+- Default pace is **1 lesson per day** and **0 quizzes per day** (quizzes optional). Both are editable any time in Settings (or the app's equivalent). A value of 0 means "no daily goal for this type." If the app sets its own default, use that instead of 1.
+- If the app already has exam-date minutes/day pacing, leave it. Add lessons/day and quizzes/day as a daily habit goal beside it, not as a replacement.
