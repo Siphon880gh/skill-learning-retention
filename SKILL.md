@@ -68,3 +68,24 @@ Rules:
 - Migrate flag-only or `completedAt`-only stores: keep existing dates, look up title and category path from the current catalog when possible, and leave those fields empty when they cannot be recovered. Do not drop entries.
 - Default pace is **1 lesson per day** and **0 quizzes per day** (quizzes optional). Both are editable any time in Settings (or the app's equivalent). A value of 0 means "no daily goal for this type." If the app sets its own default, use that instead of 1.
 - If the app already has exam-date minutes/day pacing, leave it. Add lessons/day and quizzes/day as a daily habit goal beside it, not as a replacement.
+
+## 3. Complete button on every item
+
+**Every resource item type** gets a visible **Complete** button: guide, lesson, quiz, drill, case, session, game, video, problem, chapter, or whatever the app's units are (wording may match the app: "Mark complete", "Mark lesson complete", "Mark drill complete"). This is required even where completion also happens automatically. Place it at the end of the item, after the content and any in-item questions, and before or beside the existing Continue / next link. For list-only items with no page of their own (for example a problem row in a big table), put a compact Complete control on the row or in the item's detail view.
+
+Completion rules:
+- Clicking **Mark complete** writes `completedAt`, title, and category path to the completion log, appends history, updates `lastCompletedAt` / `lastUnitId`, then refreshes pace, streak, forecast, badges, days-ago badges, category recency, and the today state.
+- Re-completing a unit that is already in `completions` updates its `completedAt` and today's pace, and may append a history row. It does not increase the unique-completed total.
+- A quiz or drill pass may also complete the item, but **the button is always visible** on quizzes and drills too, so the learner can complete without passing or see the completed state.
+- If the lesson has a quiz or check-yourself questions, **passing that quiz may also complete the lesson** (same `completedAt` write, `source: "quiz"`, optional score). Define "pass" as the app already does (all answered correctly, or a stated pass mark). A failed quiz does not complete the lesson; missed items go to spaced review.
+- A standalone quiz unit (chapter practice, mock, daily quiz) completes when the user finishes and meets the app's pass rule, or when they explicitly mark it complete if there is no pass rule.
+- The button is a real `<button type="button">`, keyboard reachable, with a clear accessible name. After completion, replace it with a quiet "Completed" state and a days-ago badge (`today` or `1d`, with a full-date tooltip). Allow undo only if the app already has a comparable undo; otherwise leave it done.
+- Do not auto-complete when the user clicks Continue to the next lesson.
+
+## 14. Commits
+
+Small, focused commits, in this order when the work is new:
+1. Storage: retention fields, completion log (unit id, title, category path, `completedAt`, optional score), version bump, migration from flag-only stores, tests for decode/normalize.
+2. Complete button on every item type and `completedAt` (plus quiz-pass completion if the unit has a quiz; the button stays visible). Write log fields. Re-complete updates the date, not the unique total.
+
+Follow the repo's existing commit style. Do not push unless asked. Do not open a PR unless asked.
