@@ -82,10 +82,28 @@ Completion rules:
 - The button is a real `<button type="button">`, keyboard reachable, with a clear accessible name. After completion, replace it with a quiet "Completed" state and a days-ago badge (`today` or `1d`, with a full-date tooltip). Allow undo only if the app already has a comparable undo; otherwise leave it done.
 - Do not auto-complete when the user clicks Continue to the next lesson.
 
+## 4. Pace, behind-pace, and forecast
+
+**Pace.** The user sets lessons/day and optionally quizzes/day. Default is 1 lesson/day. Changing the pace recalculates the forecast immediately and does not rewrite history.
+
+**Today's count** is completion *events* of that kind since local midnight (device timezone), including re-completions. The unique-completed total and the forecast's remaining count do not double-count those units. "Done for today" means the daily lesson goal is met, and the quiz goal is met if it is greater than 0.
+
+**Behind pace, gently.** If the user is behind the *set* pace, show one short note, not a wall of missed days: "You're 2 lessons behind your pace. Catch up, or lower your pace?" Offer those two actions. Never use a red calendar of failures, guilt copy, or a broken-streak splash. A missed week (7 local days with no lesson or quiz completion) is a **quiet reset**: current streak returns to 0, best streak is kept, and the note can say it's a fresh start. Missed days are shown only in the neutral 30-day activity strip (section 11), never as a list or a red calendar.
+
+**Forecast.** For each module or course still in progress, show a concrete finish date: "At your current pace, you'll finish \<name\> by \<date\>."
+
+- Primary input is **actual recent pace**: completions per day over the trailing 14 local days (use the days that have already ended, plus today if there is activity). If that window has fewer than 3 active days, fall back to the *set* pace.
+- Remaining units are incomplete units in that module (not yet in `completions`, or not 100% complete by the app's unit rule if you must combine both — `completedAt` still wins for "done").
+- Days to finish = ceil(remaining / max(actualOrSetPace, a small epsilon)). Finish date = today + that many days, counting only if you treat everyday as available (default: every day; do not skip weekends unless the app already does).
+- Recalculate on every completion and pace change. If the actual pace is slower than the set pace, the forecast should show the slower date, not the hopeful one.
+- If remaining is 0, show that the module is finished, not a future date.
+
 ## 14. Commits
 
 Small, focused commits, in this order when the work is new:
 1. Storage: retention fields, completion log (unit id, title, category path, `completedAt`, optional score), version bump, migration from flag-only stores, tests for decode/normalize.
 2. Complete button on every item type and `completedAt` (plus quiz-pass completion if the unit has a quiz; the button stays visible). Write log fields. Re-complete updates the date, not the unique total.
+3. Pace settings and today's count (including re-completions).
+5. Finish-date forecast from actual pace.
 
 Follow the repo's existing commit style. Do not push unless asked. Do not open a PR unless asked.
