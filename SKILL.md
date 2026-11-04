@@ -98,12 +98,21 @@ Completion rules:
 - Recalculate on every completion and pace change. If the actual pace is slower than the set pace, the forecast should show the slower date, not the hopeful one.
 - If remaining is 0, show that the module is finished, not a future date.
 
+## 5. Streak with freezes
+
+A learning-day is a local calendar day with at least one lesson or quiz completion (`completedAt` that day). Today with no activity yet does not break the streak.
+
+**Freezes.** Default: 2 freeze days per week (week starts Monday local, or the app's existing week start). Unused freezes do not stack beyond that week's cap. A freeze automatically covers a single missed day so the streak continues; do not make the user spend it in a shop. After a freeze is used, say so quietly ("Used a freeze yesterday"). If the user misses a day with no freeze left, the current streak resets to 0; keep `best`. A quiet missed-week reset (section 4) also clears the current streak.
+
+If the app already has a day-streak with freezes, reuse its rules and store; only add missing pieces (pace, complete button, forecast, reminders). Do not run two streak systems.
+
 ## 14. Commits
 
 Small, focused commits, in this order when the work is new:
 1. Storage: retention fields, completion log (unit id, title, category path, `completedAt`, optional score), version bump, migration from flag-only stores, tests for decode/normalize.
 2. Complete button on every item type and `completedAt` (plus quiz-pass completion if the unit has a quiz; the button stays visible). Write log fields. Re-complete updates the date, not the unique total.
 3. Pace settings and today's count (including re-completions).
+4. Streak and freezes, including the quiet missed-week reset.
 5. Finish-date forecast from actual pace.
 
 Follow the repo's existing commit style. Do not push unless asked. Do not open a PR unless asked.
