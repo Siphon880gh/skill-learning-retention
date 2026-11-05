@@ -106,6 +106,19 @@ A learning-day is a local calendar day with at least one lesson or quiz completi
 
 If the app already has a day-streak with freezes, reuse its rules and store; only add missing pieces (pace, complete button, forecast, reminders). Do not run two streak systems.
 
+## 6. Badges, XP, and level
+
+Keep this light. Award only milestones tied to real progress. Suggested set (drop any the app cannot honestly support; do not invent filler badges):
+
+- First lesson completed
+- First module or chapter finished
+- First perfect quiz (every question correct on a lesson quiz or standalone quiz)
+- 7-day learning streak (best or current reaching 7, including freeze-covered days as part of the streak)
+
+A simple XP bar is enough: for example 10 XP per completed lesson, 15 per passed quiz, 25 for a perfect quiz, 40 for a module. Level = 1 + floor(xp / 100), or the app's existing level table. Badges are never revoked. Show a short confirmation when one is first earned; no confetti unless the app already uses it.
+
+If a rewards system already exists, add only badges that system is missing (for example a 7-day streak if it already has unit-mastery badges).
+
 ## 14. Commits
 
 Small, focused commits, in this order when the work is new:
@@ -114,5 +127,6 @@ Small, focused commits, in this order when the work is new:
 3. Pace settings and today's count (including re-completions).
 4. Streak and freezes, including the quiet missed-week reset.
 5. Finish-date forecast from actual pace.
+6. Badges / XP / level.
 
 Follow the repo's existing commit style. Do not push unless asked. Do not open a PR unless asked.
