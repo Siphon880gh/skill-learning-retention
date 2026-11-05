@@ -119,6 +119,14 @@ A simple XP bar is enough: for example 10 XP per completed lesson, 15 per passed
 
 If a rewards system already exists, add only badges that system is missing (for example a 7-day streak if it already has unit-mastery badges).
 
+## 7. Spaced review of missed questions
+
+When a quiz question is answered wrong, schedule it for review at **1, then 3, then 7 days** after the miss (local dates). A later correct review advances the interval; a later miss returns it to 1 day. Store question id, lesson/quiz id, and `dueOn`.
+
+Surface due reviews on the home or Today card: "Review 3 missed questions." Reuse the app's existing question renderer and grading. If the app already has spaced review (SM-2, chapter-level review, "Today review"), hook missed in-lesson questions into that engine instead of adding a second queue.
+
+Do not use review of completed lessons as a substitute for the complete button, and do not mark a lesson complete just because a review item was answered.
+
 ## 14. Commits
 
 Small, focused commits, in this order when the work is new:
@@ -128,5 +136,6 @@ Small, focused commits, in this order when the work is new:
 4. Streak and freezes, including the quiet missed-week reset.
 5. Finish-date forecast from actual pace.
 6. Badges / XP / level.
+7. Spaced review of missed questions.
 
 Follow the repo's existing commit style. Do not push unless asked. Do not open a PR unless asked.
