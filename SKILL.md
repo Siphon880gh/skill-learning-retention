@@ -127,6 +127,17 @@ Surface due reviews on the home or Today card: "Review 3 missed questions." Reus
 
 Do not use review of completed lessons as a substitute for the complete button, and do not mark a lesson complete just because a review item was answered.
 
+## 8. Daily reminder (opt-in only)
+
+Reminders use the browser Notification API, and **only after an explicit opt-in click**.
+
+- The Settings (or Today) control is off by default. The user picks a time of day, then clicks **Enable reminders** (or similar).
+- Call `Notification.requestPermission()` only inside that click handler. Never request permission on page load, on complete, or in a hidden path.
+- If permission is `"granted"`, set `reminder.enabled = true` and keep the chosen time.
+- If permission is `"denied"` or the API is missing (`!("Notification" in window)`), do not loop the prompt. Show a quiet in-app banner at the chosen time when the app is open: "Time for today's lesson." Same fallback if the user later revokes permission.
+- Limitations to document in the UI (one short line): without a service worker and a push subscription, the browser will not reliably notify when every tab of the app is closed. Do **not** add a service worker, Web Push, or a push server unless the app already has them. In-tab scheduling (`setTimeout` until the next chosen time, reset on load) is enough for the open-tab case. On mobile and iPad Safari, treat support as uneven: feature-detect, and always keep the in-app banner path.
+- Let the user disable reminders and change the time without re-prompting if permission is already granted. Do not send a notification more than once per local day.
+
 ## 14. Commits
 
 Small, focused commits, in this order when the work is new:
@@ -137,5 +148,6 @@ Small, focused commits, in this order when the work is new:
 5. Finish-date forecast from actual pace.
 6. Badges / XP / level.
 7. Spaced review of missed questions.
+8. Opt-in reminders and the in-app fallback.
 
 Follow the repo's existing commit style. Do not push unless asked. Do not open a PR unless asked.
