@@ -140,6 +140,40 @@ Reminders use the browser Notification API, and **only after an explicit opt-in 
 - Limitations to document in the UI (one short line): without a service worker and a push subscription, the browser will not reliably notify when every tab of the app is closed. Do **not** add a service worker, Web Push, or a push server unless the app already has them. In-tab scheduling (`setTimeout` until the next chosen time, reset on load) is enough for the open-tab case. On mobile and iPad Safari, treat support as uneven: feature-detect, and always keep the in-app banner path.
 - Let the user disable reminders and change the time without re-prompting if permission is already granted. Do not send a notification more than once per local day.
 
+## 9. Continue, end of session, weekly recap
+
+- **Continue where you left off** on the home or dashboard: one primary button that opens the last incomplete unit after `lastUnitId`, or the first incomplete unit in the active path. If the app already has a Today card or Continue control, reuse it and point it at the same rule.
+- **Done for today.** When the daily goal is met, show a short win screen or panel: you met today's pace, current streak, and the forecast line. Offer "Do one more" and "I'm done for today." End the session on this win, not on a failed quiz.
+- **Weekly recap.** Once per local week on the dashboard (not a modal wall): lessons and quizzes completed, streak (and freezes used), badges earned that week, and the updated forecast. If the week was missed, one quiet fresh-start line.
+- **Diary.** Link to the diary from the home or nav (see section 10) so the learner can look back through completed units.
+
+## 12. UI placement and accessibility
+
+- Home / dashboard: Continue, today's pace progress, gentle behind-pace note, forecast, streak, weekly recap, due reviews, a diary entry point, and category recency for stale areas.
+- Lesson or item page of **every type** (guide, lesson, quiz, drill, case, session, game, video): a visible Complete button (and completed state with a days-ago badge) at the end of the unit.
+- Progress panel (from the corner button): pace, streak and freezes, 30-day activity strip, forecast, badges or milestones, reviews due, reminder settings, and the show-on-load switch.
+- Lists, search results, and category pages: a days-ago badge on each completed unit; a category breadcrumb when it helps; category headings show recency plus done/total.
+- Diary: newest first, grouped by local day, filterable by category, each row linking back to the unit, with title, breadcrumb, and days-ago badge.
+- Settings: pace, freeze explanation (not a store), reminder opt-in + time, diary visibility if it is opt-in, export/import if the app already has progress export.
+- Use visible labels, `aria-live="polite"` for forecast/streak/pace updates, and do not rely on color alone for behind-pace vs on-pace or for stale vs recent. Days-ago badges have a full-date tooltip and an accessible name (`completed 177 days ago`). Breadcrumbs are readable text. Respect reduced-motion: no badge animations if the user prefers reduced motion.
+- Match the app's existing typography and components through the theme tokens (section 11, Visual design). Retention UI is a guest in the app's design, but it is a designed component, not a plain text list.
+
+## 13. Verification checklist
+
+Confirm each claim in the running app (or its tests) before reporting:
+- [ ] Every item type (guide, lesson, quiz, drill, case, session, game, video) shows a visible Complete button, including quizzes that also complete on a pass; the completed state shows a days-ago badge.
+- [ ] Mark complete on a lesson writes `completedAt` and survives a full reload.
+- [ ] Scrolling or expanding content does not mark the lesson complete.
+- [ ] Passing the lesson quiz (when present) can complete the lesson; failing it does not.
+- [ ] Pace defaults to 1 lesson/day and can be edited; the new value persists.
+- [ ] Forecast uses trailing-14-day actual pace when there is enough data, otherwise the set pace; the date is arithmetically correct for remaining units.
+- [ ] Streak increments on a completion day, a freeze covers a missed day within the weekly cap, and a missed week resets quietly without a red failure wall.
+- [ ] Due missed questions appear on day 1, then 3, then 7 as answered wrong/right.
+- [ ] `Notification.requestPermission` runs only from a user click; denied/unsupported gets the in-app banner, not a console error or a loop.
+- [ ] Continue opens the expected next unit; the done-for-today screen appears only after the daily goal is met.
+- [ ] Re-completing a unit updates its date and today's pace, and does not increase the unique-completed total.
+- [ ] No new console errors; no dependency or stack upgrades; existing progress keys and exam-date pace (if any) still work.
+
 ## 14. Commits
 
 Small, focused commits, in this order when the work is new:
@@ -151,5 +185,6 @@ Small, focused commits, in this order when the work is new:
 6. Badges / XP / level.
 7. Spaced review of missed questions.
 8. Opt-in reminders and the in-app fallback.
+9. Continue, done-for-today, weekly recap, and polish.
 
 Follow the repo's existing commit style. Do not push unless asked. Do not open a PR unless asked.
