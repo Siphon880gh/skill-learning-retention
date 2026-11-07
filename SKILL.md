@@ -74,6 +74,8 @@ Rules:
 **Every resource item type** gets a visible **Complete** button: guide, lesson, quiz, drill, case, session, game, video, problem, chapter, or whatever the app's units are (wording may match the app: "Mark complete", "Mark lesson complete", "Mark drill complete"). This is required even where completion also happens automatically. Place it at the end of the item, after the content and any in-item questions, and before or beside the existing Continue / next link. For list-only items with no page of their own (for example a problem row in a big table), put a compact Complete control on the row or in the item's detail view.
 
 Completion rules:
+
+- **Scroll, time on page, opening the lesson, and expanding a section never complete the unit for retention.** Existing implicit read-tracking may still feed a completion *percentage*; it must not set `completedAt`.
 - Clicking **Mark complete** writes `completedAt`, title, and category path to the completion log, appends history, updates `lastCompletedAt` / `lastUnitId`, then refreshes pace, streak, forecast, badges, days-ago badges, category recency, and the today state.
 - Re-completing a unit that is already in `completions` updates its `completedAt` and today's pace, and may append a history row. It does not increase the unique-completed total.
 - A quiz or drill pass may also complete the item, but **the button is always visible** on quizzes and drills too, so the learner can complete without passing or see the completed state.
