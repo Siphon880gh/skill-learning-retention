@@ -147,6 +147,18 @@ Reminders use the browser Notification API, and **only after an explicit opt-in 
 - **Weekly recap.** Once per local week on the dashboard (not a modal wall): lessons and quizzes completed, streak (and freezes used), badges earned that week, and the updated forecast. If the week was missed, one quiet fresh-start line.
 - **Diary.** Link to the diary from the home or nav (see section 10) so the learner can look back through completed units.
 
+## 10. Diary, days-ago badges, and category recency
+
+Add these wherever the app lists lessons, problems, or other completable units. They apply to any learning app that has units in categories or sections, not only to a single kind of catalog.
+
+**Diary mode.** Offer a diary (or "Completed" / "History") view so the learner can check back. It may be always available from the home or nav, or opt-in in Settings; default to available when the app has more than a handful of units. List completed units newest first, grouped by local calendar day. Each row shows the unit title, the categories it sits under as a breadcrumb (for example `Practice > Arrays`), and a days-ago badge. The list is filterable by category (and by section if the app has both). Each row links back to the unit. Re-completions appear on the day they happened; the unit's badge uses the latest `completedAt`.
+
+**Days since completed.** On any completed unit, wherever it is listed (home lists, search results, category pages, the diary, and the unit itself), show a compact badge: `today`, `1d`, or `177d`. Compute the whole-day difference in the user's local timezone from the local calendar date of `completedAt`, not raw hours. Give the badge a tooltip with the full local date and an accessible name such as `completed 177 days ago` (or `completed today`). Do not use color alone to mean "stale."
+
+**Category recency.** Each category or section shows the days since the most recent completion inside it, plus a unique done/total count. Use the same badge style (`40d`, `today`). This helps the learner spot stale areas. It may also feed spaced-review or Today suggestions, such as "Haven't touched Graphs in 40d." A category with no completions shows done/total only, not a days-ago badge.
+
+**Worked example.** A problem-practice app may have curated lists, topic sections, company lists, guides, and games. Every item in every section is one unit. If "Two Sum" appears in a curated list and under Arrays, it has one id and one completion record. Completing it from either place updates the same log. The diary row reads `Two Sum` / `Practice > Arrays` / `177d`. The Arrays category shows `177d` and, for example, `12/40`. Completing a different Arrays item later updates the category badge, not the Two Sum badge.
+
 ## 12. UI placement and accessibility
 
 - Home / dashboard: Continue, today's pace progress, gentle behind-pace note, forecast, streak, weekly recap, due reviews, a diary entry point, and category recency for stale areas.
@@ -171,7 +183,12 @@ Confirm each claim in the running app (or its tests) before reporting:
 - [ ] Due missed questions appear on day 1, then 3, then 7 as answered wrong/right.
 - [ ] `Notification.requestPermission` runs only from a user click; denied/unsupported gets the in-app banner, not a console error or a loop.
 - [ ] Continue opens the expected next unit; the done-for-today screen appears only after the daily goal is met.
+- [ ] Every section's completable items count as units; the same stable id in two lists is one unit.
 - [ ] Re-completing a unit updates its date and today's pace, and does not increase the unique-completed total.
+- [ ] The completion log stores unit id, title, category path, `completedAt`, and an optional score; a flag-only store migrates without dropping entries.
+- [ ] The diary lists completed units newest first, grouped by local day, is filterable by category, links back to each unit, and shows a breadcrumb and a days-ago badge.
+- [ ] A days-ago badge (`today`, `1d`, or `177d`) appears on completed units in lists, search results, and the diary; its tooltip and accessible name use the full date; the count is the whole-day difference in the user's local timezone.
+- [ ] Each category or section shows days since its most recent completion plus unique done/total; a category with no completions has no days-ago badge.
 - [ ] No new console errors; no dependency or stack upgrades; existing progress keys and exam-date pace (if any) still work.
 
 ## 14. Commits
@@ -186,5 +203,7 @@ Small, focused commits, in this order when the work is new:
 7. Spaced review of missed questions.
 8. Opt-in reminders and the in-app fallback.
 9. Continue, done-for-today, weekly recap, and polish.
+10. Days-ago badges on lists, search, and the unit page, plus category recency (done/total and stale suggestions).
+11. Diary mode: newest first, grouped by day, filterable by category, breadcrumb, and links back to each unit.
 
 Follow the repo's existing commit style. Do not push unless asked. Do not open a PR unless asked.
