@@ -1,11 +1,13 @@
 ---
 name: learning-retention
-description: Add or adapt learning-retention features (pace, a Complete button on every item, streaks, forecasts, badges, spaced review, opt-in reminders, a completion diary, and days-ago recency) to a lesson-based learning app without changing its stack or storage style.
+description: Add or adapt learning-retention features (pace, a Complete button on every item, a welcome popover, fixed corner progress and diary buttons, streaks with a 30-day activity strip, forecasts, badges, spaced review, opt-in reminders, a completion diary, and days-ago recency) to a lesson-based learning app without changing its stack or storage style.
 ---
 
 # Learning retention
 
 Use this skill when adding habit and return-loop features to a lesson-based learning app: a user-set daily pace, a visible Complete button on every item, a welcome popover on load, fixed corner buttons for progress and the diary, streaks with a 30-day activity strip, a finish-date forecast, light badges or XP, spaced review of missed questions, an opt-in daily reminder, a completion diary, and days-ago recency on lessons and categories.
+
+The Complete button (section 3), the welcome popover, the corner buttons and the activity strip (section 11) are **required**, not optional. A home panel and a diary page alone are not enough: the learner must see their progress from every page.
 
 Do not start a new app with this skill. Adapt the features to the app already in front of you. Never upgrade dependencies. Never treat scrolling, time on page, or "opened the lesson" as completion.
 
@@ -20,6 +22,8 @@ Read the app before writing code. Record answers; reuse what exists.
 **Storage today.** Find the existing progress store. Prefer one versioned `localStorage` key already used by the app. If the app already persists progress on the server (API, PHP session, cookie-mirrored learner id, file under a learner directory), keep using that path and send retention fields with the rest of the progress payload. Do not add a new backend, login, or database. Do not add IndexedDB if the app is on `localStorage`. Do not invent a second source of truth.
 
 **Retention today.** Note any streak, badge, XP, Today card, Continue button, exam-date pace (minutes/day), spaced review, notification code, completion history, diary, or days-ago labels. Extend those; do not replace them. Style the retention UI in the app's design system (a quiet brutalist app gets a quiet brutalist popover, not confetti or a mascot).
+
+**Fixed UI today.** List every `position: fixed` or `sticky` element and where it sits: chat widgets, the Add / edit with AI panel, toasts, cookie bars, back-to-top buttons, sticky footers, mobile tab bars. The corner buttons (section 11) must go in a free corner.
 
 **Gaps to flag.** If there is no clear completable unit (a design workspace, a hub, or a timer), say so and map the closest unit, or stop and ask before forcing a lesson model. A problem or item browser that only tracks "visited" can still use this skill: treat each item in every section as a unit, and add an explicit complete. Visited is not complete.
 
@@ -159,14 +163,41 @@ Add these wherever the app lists lessons, problems, or other completable units. 
 
 **Worked example.** A problem-practice app may have curated lists, topic sections, company lists, guides, and games. Every item in every section is one unit. If "Two Sum" appears in a curated list and under Arrays, it has one id and one completion record. Completing it from either place updates the same log. The diary row reads `Two Sum` / `Practice > Arrays` / `177d`. The Arrays category shows `177d` and, for example, `12/40`. Completing a different Arrays item later updates the category badge, not the Two Sum badge.
 
+## 11. Welcome popover, corner buttons, and activity strip (required)
+
+**Welcome popover on load.** When the app loads, show a small modal dialog with: today's pace progress (for example `0 of 1 lesson today`), the current streak and freezes banked, the next milestone or badge, the forecast line, a primary **Continue** button (same rule as section 9), and a **Diary** link.
+
+- Show it **at most once per local day** (store the local date it was last shown, for example `retention.popover.lastShownOn`). Reloading or navigating the same day does not show it again.
+- Close with **Esc**, a click on the backdrop, or a visible close button.
+- Use `role="dialog"`, `aria-modal="true"`, and `aria-labelledby`. Trap focus while open, focus the dialog itself on open (a programmatic focus ring on the CTA looks heavy; Tab reaches the CTA first), and return focus to the previously focused element on close.
+- Respect `prefers-reduced-motion`: no slide or scale animation when it is set.
+- In an app where retention is opt-in (for example a per-project study mode), show the popover and corner buttons only when it is on.
+
+**Fixed corner buttons.** Fixed buttons, stacked vertically with a gap, in one corner:
+
+- **(a) Streak button.** Drawn flame icon. It opens the **progress panel**: pace (editable), streak and freezes, the 30-day activity strip, the forecast, badges or milestones, reviews due, the reminder opt-in and time, and the show-on-load switch.
+- **(b) Diary button.** Book icon. Opens the diary page or a diary panel.
+
+Placement rules:
+
+- **Welcome popover vs. the app's own modal.** Never stack the popover on top of the app's own modal, such as a first-run `<dialog>` or a sign-in sheet. Wait until that modal closes, then show the popover. In e2e tests, close the popover as soon as it appears with an init script, so it cannot block clicks.
+
+- Default corner is **bottom-right**. If bottom-right is taken (chat widget, toast stack, Add / edit with AI panel, back-to-top, sticky footer), use **bottom-left**. Detect collisions in code: measure existing visible `position: fixed` / `sticky` elements near each bottom corner (`getBoundingClientRect`) and pick the first corner with no overlap, falling back to bottom-left, then lift above any full-width bottom bar. Keep the candidate order and the check in a pure function so it can be unit tested.
+- Each button is a real `<button>` (or a link for the diary page) with a **44px minimum tap target**, an `aria-label` with the full label (`Streak 3 days`, `Diary`), `aria-expanded` and `aria-controls` for the panel, and full keyboard support (Enter/Space opens, Esc closes the panel and returns focus to the button).
+- The panel is a non-modal popover or side sheet anchored to the corner; it closes with Esc, a click outside, or a close button, and does not block reading the page behind it on desktop.
+
+**30-day activity strip.** In the progress panel, show the last 30 local days as a row (or 5×6 grid) of small cells: **active** (any completion), **frozen** (a freeze covered it), **missed**, and today. Use neutral styling: filled vs outlined vs dotted, with the app's accent for active and a neutral tone for missed. **No red, no guilt copy**, no counts of missed days. Each cell has a text alternative (`Nov 24: 2 completed`, `Nov 23: freeze used`, `Nov 22: no activity`), and the strip has a short legend. It must not rely on color alone.
+
 ## 12. UI placement and accessibility
 
 - Home / dashboard: Continue, today's pace progress, gentle behind-pace note, forecast, streak, weekly recap, due reviews, a diary entry point, and category recency for stale areas.
+- Every page: the two fixed corner buttons (progress / streak and diary) in a free corner; the welcome popover once per local day on load.
 - Lesson or item page of **every type** (guide, lesson, quiz, drill, case, session, game, video): a visible Complete button (and completed state with a days-ago badge) at the end of the unit.
 - Progress panel (from the corner button): pace, streak and freezes, 30-day activity strip, forecast, badges or milestones, reviews due, reminder settings, and the show-on-load switch.
 - Lists, search results, and category pages: a days-ago badge on each completed unit; a category breadcrumb when it helps; category headings show recency plus done/total.
 - Diary: newest first, grouped by local day, filterable by category, each row linking back to the unit, with title, breadcrumb, and days-ago badge.
 - Settings: pace, freeze explanation (not a store), reminder opt-in + time, diary visibility if it is opt-in, export/import if the app already has progress export.
+- Keep it light on small screens and iPad Safari: the corner buttons never cover the Complete button or other fixed UI, use safe-area insets, no hover-only actions, 44px tap targets, and no layout that assumes a service worker.
 - Use visible labels, `aria-live="polite"` for forecast/streak/pace updates, and do not rely on color alone for behind-pace vs on-pace or for stale vs recent. Days-ago badges have a full-date tooltip and an accessible name (`completed 177 days ago`). Breadcrumbs are readable text. Respect reduced-motion: no badge animations if the user prefers reduced motion.
 - Match the app's existing typography and components through the theme tokens (section 11, Visual design). Retention UI is a guest in the app's design, but it is a designed component, not a plain text list.
 
@@ -189,6 +220,14 @@ Confirm each claim in the running app (or its tests) before reporting:
 - [ ] The diary lists completed units newest first, grouped by local day, is filterable by category, links back to each unit, and shows a breadcrumb and a days-ago badge.
 - [ ] A days-ago badge (`today`, `1d`, or `177d`) appears on completed units in lists, search results, and the diary; its tooltip and accessible name use the full date; the count is the whole-day difference in the user's local timezone.
 - [ ] Each category or section shows days since its most recent completion plus unique done/total; a category with no completions has no days-ago badge.
+- [ ] The welcome popover shows on the first load of a local day, not again that day (reload and navigation), and again the next day; it shows pace, streak and freezes, next milestone, forecast, Continue and a Diary link.
+- [ ] The popover closes with Esc, a backdrop click and the close button; focus is trapped while open and returned on close; "Don't show on load" persists and the panel switch turns it back on; no animation under reduced motion.
+- [ ] The progress and diary corner buttons appear on every page, in bottom-right unless that corner is occupied, in which case bottom-left; they do not overlap existing fixed UI (AI panel, chat, toasts) or the Complete button at desktop and iPad widths, and they respect safe-area insets.
+- [ ] The corner buttons have 44px tap targets, accessible names, `aria-expanded`, and open/close by keyboard; Esc closes the panel and returns focus.
+- [ ] The progress panel shows pace, streak, the 30-day strip, forecast, badges or milestones, reviews due and reminder settings.
+- [ ] The 30-day strip marks active, frozen and missed days with neutral styling (no red, no guilt copy), a legend, and per-day text alternatives.
+- [ ] Unit tests cover the once-per-local-day popover rule and the corner-collision choice.
+- [ ] The corner re-checks when a late widget mounts (an AI helper or chat) and never ends up under it.
 - [ ] No new console errors; no dependency or stack upgrades; existing progress keys and exam-date pace (if any) still work.
 
 ## 14. Commits
@@ -205,5 +244,7 @@ Small, focused commits, in this order when the work is new:
 9. Continue, done-for-today, weekly recap, and polish.
 10. Days-ago badges on lists, search, and the unit page, plus category recency (done/total and stale suggestions).
 11. Diary mode: newest first, grouped by day, filterable by category, breadcrumb, and links back to each unit.
+12. Fixed corner buttons (progress / streak and diary) with collision-aware corner choice, the progress panel, and the 30-day activity strip.
+13. Welcome popover on load (once per local day, Don't show on load, focus trap, reduced motion), with tests for the once-per-day rule and the corner choice.
 
 Follow the repo's existing commit style. Do not push unless asked. Do not open a PR unless asked.
