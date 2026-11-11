@@ -185,6 +185,8 @@ Placement rules:
 - **Welcome popover vs. the app's own modal.** Never stack the popover on top of the app's own modal, such as a first-run `<dialog>` or a sign-in sheet. Wait until that modal closes, then show the popover. In e2e tests, close the popover as soon as it appears with an init script, so it cannot block clicks.
 
 - Default corner is **bottom-right**. If bottom-right is taken (chat widget, toast stack, Add / edit with AI panel, back-to-top, sticky footer), use **bottom-left**. Detect collisions in code: measure existing visible `position: fixed` / `sticky` elements near each bottom corner (`getBoundingClientRect`) and pick the first corner with no overlap, falling back to bottom-left, then lift above any full-width bottom bar. Keep the candidate order and the check in a pure function so it can be unit tested.
+- Use safe-area insets: `right: max(16px, env(safe-area-inset-right))`, `bottom: max(16px, env(safe-area-inset-bottom))` (left equivalent), so they clear the iPhone home indicator and iPad edges.
+- They must never cover the item's Complete button: give the page bottom padding equal to the stack height, or move the stack when the Complete button scrolls into the same corner.
 - Each button is a real `<button>` (or a link for the diary page) with a **44px minimum tap target**, an `aria-label` with the full label (`Streak 3 days`, `Diary`), `aria-expanded` and `aria-controls` for the panel, and full keyboard support (Enter/Space opens, Esc closes the panel and returns focus to the button).
 - The panel is a non-modal popover or side sheet anchored to the corner; it closes with Esc, a click outside, or a close button, and does not block reading the page behind it on desktop.
 
