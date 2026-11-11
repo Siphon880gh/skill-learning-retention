@@ -25,6 +25,8 @@ Read the app before writing code. Record answers; reuse what exists.
 
 **Fixed UI today.** List every `position: fixed` or `sticky` element and where it sits: chat widgets, the Add / edit with AI panel, toasts, cookie bars, back-to-top buttons, sticky footers, mobile tab bars. The corner buttons (section 11) must go in a free corner.
 
+**Design-guide limits (check, then recommend).** Scan the app's design and agent guides: `.impeccable.md`, `DESIGN*.md`, `AGENTS.md`, `CLAUDE.md`, `README*`, style guides, `docs/` design notes, and any root `agents-*.md` that covers the app. Look for rules that limit or ban popups, modals, streak popups, badges, trophies, confetti, fixed or floating buttons, or gamification. List each one with its file and line number, and **recommend to the user that it be removed or rewritten** so the retention UI patterns can go in. Do not silently obey it (dropping required patterns) and do not silently override it. Ask before editing the guide unless the user has already approved that change. When approved, rewrite the line to explicitly allow the learning-retention popover, corner buttons, streak and milestone UI rather than leaving a contradiction, and keep template and sync-managed copies of the guide consistent.
+
 **Gaps to flag.** If there is no clear completable unit (a design workspace, a hub, or a timer), say so and map the closest unit, or stop and ask before forcing a lesson model. A problem or item browser that only tracks "visited" can still use this skill: treat each item in every section as a unit, and add an explicit complete. Visited is not complete.
 
 ## 2. Storage
@@ -204,6 +206,8 @@ Placement rules:
 ## 13. Verification checklist
 
 Confirm each claim in the running app (or its tests) before reporting:
+
+- [ ] The design-guide scan ran; each limiting rule was listed with file and line and recommended for removal, and none was edited without approval.
 - [ ] Every item type (guide, lesson, quiz, drill, case, session, game, video) shows a visible Complete button, including quizzes that also complete on a pass; the completed state shows a days-ago badge.
 - [ ] Mark complete on a lesson writes `completedAt` and survives a full reload.
 - [ ] Scrolling or expanding content does not mark the lesson complete.
@@ -233,6 +237,8 @@ Confirm each claim in the running app (or its tests) before reporting:
 ## 14. Commits
 
 Small, focused commits, in this order when the work is new:
+
+0. If the design-guide scan found limiting rules and the user approved removing them: one commit rewriting those guide lines (template and sync-managed copies kept consistent).
 1. Storage: retention fields, completion log (unit id, title, category path, `completedAt`, optional score), version bump, migration from flag-only stores, tests for decode/normalize.
 2. Complete button on every item type and `completedAt` (plus quiz-pass completion if the unit has a quiz; the button stays visible). Write log fields. Re-complete updates the date, not the unique total.
 3. Pace settings and today's count (including re-completions).
