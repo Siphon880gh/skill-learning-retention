@@ -192,6 +192,86 @@ Placement rules:
 
 **30-day activity strip.** In the progress panel, show the last 30 local days as a row (or 5×6 grid) of small cells: **active** (any completion), **frozen** (a freeze covered it), **missed**, and today. Use neutral styling: filled vs outlined vs dotted, with the app's accent for active and a neutral tone for missed. **No red, no guilt copy**, no counts of missed days. Each cell has a text alternative (`Nov 24: 2 completed`, `Nov 23: freeze used`, `Nov 22: no activity`), and the strip has a short legend. It must not rely on color alone.
 
+### Visual design (required look)
+
+Plain lists of text with `·` separators look unfinished; users reject them. Build these surfaces as designed components, following the impeccable craft rules where the impeccable skill is installed.
+
+**Popover layout, top to bottom:**
+
+1. **Headline that leads with today's one task.** Use `Next up: <unit>` (or `Start with <unit>` on day one, or `Today's pace is done` when met). No eyebrow or kicker label above it.
+2. **One-line subline** giving the pace in words (`Your pace is 1 lesson and 1 quiz a day.`).
+3. **Two stat tiles side by side:**
+   - **Today:** a big numeral (`1 of 2 done`), with one thin segmented bar per kind (`Lessons 1 of 1`).
+   - **Streak:** a big numeral with a flame icon, a freeze line with a snowflake icon (`1 freeze banked` or `Freeze earned in 3 days`), and 7 dots for this week.
+   - Use bars, not progress rings.
+4. **Milestone progress card:** a target icon, the next badge or module name, `have of need`, and a bar.
+5. **Forecast as a quiet muted line:** `At this pace you'll finish the beginner path by Dec 9, 2026.`
+6. **Actions:**
+   - one primary CTA, `Continue: <unit>` with an arrow icon, filling the row
+   - **Diary** as a ghost (outlined) button beside it
+7. **Footer:** a hairline divider, then a styled `role="switch"` toggle labelled `Show this summary when I open the app`.
+
+**Progress panel.** A side sheet anchored to the corner, about 380–420px wide; full width on phones. Top to bottom:
+
+- the same stat tiles and milestone card
+- the 30-day strip as dots: two rows of 15, filled for active, a snowflake ring for frozen, a faint outline for missed, and an accent ring for today, with a legend under it
+- the badge list with check (earned) or lock (locked) icons
+- module finish dates, with titles capitalised
+- the reviews-due note
+- the CTA and Diary actions
+- a collapsible **Settings** block with a chevron (pace, reminder, the show-on-load switch)
+
+**Corner stack.** Highlight (when present) on top, then Diary, then Streak nearest the corner. Each is a 44px+ icon circle with a surface background, a 1px line border and a soft shadow; the expanded one gets an accent border and its label (see Icon circles above).
+
+**Complete card at the end of every item:** one bordered card, laid out as a row that wraps on narrow screens.
+
+- **Open state:**
+  - an outlined check circle
+  - the title `Finished this <noun>?`
+  - a muted line (`Mark it complete to count it toward today's pace and your streak.`)
+  - a primary `Mark <noun> complete` button with a check icon
+- **Done state:**
+  - a filled accent check circle
+  - `Completed` with a days-ago pill (`today`, `3d`)
+  - a ghost `Mark complete again` button
+  - an accent-tinted border
+
+**Diary.** Group by day, with a heading row showing the date on the left and `N completions` on the right. Rows sit in a bordered list. Each row has the title link with the breadcrumb under it, and the days-ago pill on the right. The category filter is a styled select.
+
+**Craft rules:**
+
+- **Theme from the app's own tokens.** Pass a `theme` map to the core: surface, ink, heading, muted, line, accent, accentInk, accentSoft, radius and font, set to the app's CSS variables (for example `accent: 'var(--accent)'`). Scope every rule as `.rt-ui X` so app CSS cannot restyle it. Fall back to computed page colours when no map is given.
+- **Light and dark.** It must read well in both. Text contrast is at least 4.5:1, and muted text uses the app's muted token, not opacity.
+- **Icons.** Use drawn inline SVG (flame, snowflake, book, check, arrow, target, lock, close), not emoji. Use `currentColor` so they follow the theme.
+- **Shape and depth.**
+  - Radius follows the app's radius token.
+  - Shadows have a y-offset and a soft blur (`0 12px 32px -12px rgb(0 0 0 / .35)`); no hard black shadows.
+  - Spacing is 16–24px inside cards and 12px between tiles.
+- **Typography.**
+  - Numerals are large (about 34px) and tabular.
+  - Labels are small and medium weight.
+  - No all-caps paragraphs, and no middot run-on sentences.
+- **Motion.** One moment only: the popover and sheet rise and fade in about 200ms with ease-out. There is no motion under `prefers-reduced-motion`, and no confetti.
+- **Tone.** Missed days are quiet outlines with no count, no red and no guilt copy.
+- **Fixed UI and late widgets.**
+  - Re-run the corner choice when the page adds elements late (a `MutationObserver` on `body` children), on resize, and after 0.7s and 2.5s.
+  - Remember the last corner so it does not jump between pages.
+  - While a Complete button scrolls into the stack's corner, lift the stack.
+- **Check it.**
+  - Screenshot the popover (first visit and with history), the corner, the panel (top and bottom), an item's Complete card and the diary.
+  - Shoot at 1280×860 and 820×1180, in dark and light.
+  - Look at every image before reporting. Iterate until nothing looks like a default form.
+  - Run `impeccable detect` on the changed files when that skill is available.
+
+**Shared implementation.** When one of the user's apps already ships `retention-core.js` (`window.RetentionCore`, core v4 or later), copy it verbatim and write only an adapter:
+
+- `homeCfg()` returns units, Continue, LABELS, `title` and `theme`
+- `C.ui.renderHome(section, homeCfg())`
+- `C.ui.renderMarkComplete(section, {unit, label, noun, get, save, onComplete})` on every item type, with `onComplete` calling `C.ui.refreshChrome()`
+- `C.ui.mountChrome(homeCfg)` at init
+
+React or TypeScript apps port the same components and tokens.
+
 ## 12. UI placement and accessibility
 
 - Home / dashboard: Continue, today's pace progress, gentle behind-pace note, forecast, streak, weekly recap, due reviews, a diary entry point, and category recency for stale areas.
@@ -233,6 +313,7 @@ Confirm each claim in the running app (or its tests) before reporting:
 - [ ] The progress panel shows pace, streak, the 30-day strip, forecast, badges or milestones, reviews due and reminder settings.
 - [ ] The 30-day strip marks active, frozen and missed days with neutral styling (no red, no guilt copy), a legend, and per-day text alternatives.
 - [ ] Unit tests cover the once-per-local-day popover rule and the corner-collision choice.
+- [ ] The popover, panel, corner stack, Complete card and diary follow the Visual design layout (headline with today's task, big-numeral tiles with bars, flame streak and freeze line, dot strip, milestone card, quiet forecast, one primary CTA plus ghost Diary, styled switch), are themed from the app's tokens, and were screenshotted and reviewed at desktop and iPad widths in dark and light.
 - [ ] The corner re-checks when a late widget mounts (an AI helper or chat) and never ends up under it.
 - [ ] No new console errors; no dependency or stack upgrades; existing progress keys and exam-date pace (if any) still work.
 
@@ -254,5 +335,9 @@ Small, focused commits, in this order when the work is new:
 11. Diary mode: newest first, grouped by day, filterable by category, breadcrumb, and links back to each unit.
 12. Fixed corner buttons (progress / streak and diary) with collision-aware corner choice, the progress panel, and the 30-day activity strip.
 13. Welcome popover on load (once per local day, Don't show on load, focus trap, reduced motion), with tests for the once-per-day rule and the corner choice.
+
+14. Visual design: the shared core's designed components and the app's theme token map (section 11, Visual design), after screenshots in dark and light at desktop and iPad widths.
+
+When adding these to an app that already has sections 1–11, commit 0 (guides), then 2 for any item types still missing a Complete button, then 12, 13 and 14.
 
 Follow the repo's existing commit style. Do not push unless asked. Do not open a PR unless asked.
