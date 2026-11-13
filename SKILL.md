@@ -90,6 +90,19 @@ Completion rules:
 - The button is a real `<button type="button">`, keyboard reachable, with a clear accessible name. After completion, replace it with a quiet "Completed" state and a days-ago badge (`today` or `1d`, with a full-date tooltip). Allow undo only if the app already has a comparable undo; otherwise leave it done.
 - Do not auto-complete when the user clicks Continue to the next lesson.
 
+**Long pages: put a Complete control at the top and at the bottom.**
+- **When it applies.** An item page is long when it is taller than about **1.5 viewports**. Keep the rule in a pure function, for example `isLongPage(pageHeight, viewportHeight)`, and unit test it.
+- **On a long page**, show the full Complete card at the end, plus a compact control near the top, right after the item's title:
+  - before completing, a ghost `Mark <noun> complete` button
+  - after completing, a `Completed` chip with the days-ago badge
+- **Keep them in sync.**
+  - Both write the same completion.
+  - Clicking either one redraws both and refreshes the corner streak.
+  - Focus stays on the control that was used, or on its completed state.
+- **Re-check** after the page has loaded and on resize, because images and diagrams change the height. On a short page, show only the bottom control.
+- **Exception: a sticky control.** If the app's own control at the top is sticky, so it stays visible and reachable while the reader is at the bottom of the page, that one control is enough. Do not add a second one.
+- **Audit existing apps** for a single control that sits only at the top, and so scrolls out of reach on long pages. Add the missing one at the bottom, kept in sync.
+
 ## 4. Pace, behind-pace, and forecast
 
 **Pace.** The user sets lessons/day and optionally quizzes/day. Default is 1 lesson/day. Changing the pace recalculates the forecast immediately and does not rewrite history.
@@ -315,6 +328,7 @@ Confirm each claim in the running app (or its tests) before reporting:
 - [ ] Unit tests cover the once-per-local-day popover rule and the corner-collision choice.
 - [ ] The popover, panel, corner stack, Complete card and diary follow the Visual design layout (headline with today's task, big-numeral tiles with bars, flame streak and freeze line, dot strip, milestone card, quiet forecast, one primary CTA plus ghost Diary, styled switch), are themed from the app's tokens, and were screenshotted and reviewed at desktop and iPad widths in dark and light.
 - [ ] The corner re-checks when a late widget mounts (an AI helper or chat) and never ends up under it.
+- [ ] On item pages taller than about 1.5 viewports, a Complete control appears both at the top and at the bottom, and the two stay in sync. The exception is a sticky top control that stays reachable at the bottom. Short pages show the bottom control only. `isLongPage` has a unit test.
 - [ ] No new console errors; no dependency or stack upgrades; existing progress keys and exam-date pace (if any) still work.
 
 ## 14. Commits
