@@ -103,6 +103,31 @@ Completion rules:
 - **Exception: a sticky control.** If the app's own control at the top is sticky, so it stays visible and reachable while the reader is at the bottom of the page, that one control is enough. Do not add a second one.
 - **Audit existing apps** for a single control that sits only at the top, and so scrolls out of reach on long pages. Add the missing one at the bottom, kept in sync.
 
+### Highlight learned / not yet learned (required for non-linear apps)
+
+**Required whenever units can be done in any order.** That covers browse grids, catalogs, problem banks, video libraries, case libraries, reference sets, guide indexes and curricula whose chapters can be opened freely. In a non-linear app, the learner must be able to tell at a glance which items they have finished.
+
+Only a strictly linear, single-path course may skip it, meaning the app only ever offers "next lesson". When in doubt, add it.
+
+Add a **floating highlight button** on every catalog, library or list page that shows item cards, tiles or rows.
+
+- **One button that cycles through three states:**
+  1. `Highlight learned`
+  2. `Highlight not yet learned`
+  3. `No highlight` (the default)
+- **What a highlight looks like.** A highlighted card gets a soft glow around its edge, built from the app's accent token: a 2px accent ring plus a wide, low-opacity outer glow. Do not dim the other cards so far that they become hard to read.
+  - Mark cards with a data attribute (for example `data-rt-learned="1"`) from the completion log, so the CSS rule is just `[data-rt-hl=learned] [data-rt-learned="1"]`.
+  - Cards added later (filters, pagination) pick up the attribute too.
+- **Persistence.** Store the state in localStorage under the app's retention key or a sibling key.
+- **Accessibility.**
+  - Use a real `<button>`.
+  - The visible label names the current mode, with an icon.
+  - Give it an `aria-label` such as `Highlight: learned cards. Click to highlight not yet learned`, and an `aria-live="polite"` count (`12 of 59 learned`).
+  - The glow must not be the only signal: learned cards already carry their days-ago badge or a check.
+- **Placement.** Stack it with the progress and diary corner buttons, or put it in the free opposite corner, using the same collision check. It must never cover them or a Complete button.
+- Respect reduced motion: no pulsing glow.
+- **Shared core.** In apps that ship `retention-core.js` v4 or later, pass `highlight: { cards: '<card selector>', idOf: function (card) { return unitId; } }` to `C.ui.mountChrome`. The core adds the button to the corner stack, marks the cards, re-marks cards rendered later, and refreshes after a completion.
+
 ## 4. Pace, behind-pace, and forecast
 
 **Pace.** The user sets lessons/day and optionally quizzes/day. Default is 1 lesson/day. Changing the pace recalculates the forecast immediately and does not rewrite history.
@@ -192,6 +217,7 @@ Add these wherever the app lists lessons, problems, or other completable units. 
 
 - **(a) Streak button.** Drawn flame icon. It opens the **progress panel**: pace (editable), streak and freezes, the 30-day activity strip, the forecast, badges or milestones, reviews due, the reminder opt-in and time, and the show-on-load switch.
 - **(b) Diary button.** Book icon. Opens the diary page or a diary panel.
+- **(c) Highlight button** (non-linear apps, section 3). Glow icon; cycles the highlight.
 
 Placement rules:
 
@@ -329,6 +355,7 @@ Confirm each claim in the running app (or its tests) before reporting:
 - [ ] The popover, panel, corner stack, Complete card and diary follow the Visual design layout (headline with today's task, big-numeral tiles with bars, flame streak and freeze line, dot strip, milestone card, quiet forecast, one primary CTA plus ghost Diary, styled switch), are themed from the app's tokens, and were screenshotted and reviewed at desktop and iPad widths in dark and light.
 - [ ] The corner re-checks when a late widget mounts (an AI helper or chat) and never ends up under it.
 - [ ] On item pages taller than about 1.5 viewports, a Complete control appears both at the top and at the bottom, and the two stay in sync. The exception is a sticky top control that stays reachable at the bottom. Short pages show the bottom control only. `isLongPage` has a unit test.
+- [ ] Every app whose units can be done in any order has the highlight button on its catalog, list and grid pages. It cycles learned, then not yet learned, then none. It persists, names its state for screen readers, glows with the app's accent, re-marks cards rendered later, and stays clear of the corner buttons. Only a strictly linear single-path course skips it.
 - [ ] No new console errors; no dependency or stack upgrades; existing progress keys and exam-date pace (if any) still work.
 
 ## 14. Commits
