@@ -209,6 +209,7 @@ Add these wherever the app lists lessons, problems, or other completable units. 
 
 - Show it **at most once per local day** (store the local date it was last shown, for example `retention.popover.lastShownOn`). Reloading or navigating the same day does not show it again.
 - Close with **Esc**, a click on the backdrop, or a visible close button.
+- **Show-on-load toggle (required in every app).** A `role="switch"` labelled `Show this summary when I open the app`, **on by default**, in the popover footer **and** in the progress panel. Both read and write the same persisted value (for example `retention.popover.onLoad`), so turning it off in the popover shows as off in the panel and the panel can turn it back on. Off means the popover never opens on load; the corner buttons and panel stay. A test covers off, reload (no popover), and re-enable from the panel.
 - Use `role="dialog"`, `aria-modal="true"`, and `aria-labelledby`. Trap focus while open, focus the dialog itself on open (a programmatic focus ring on the CTA looks heavy; Tab reaches the CTA first), and return focus to the previously focused element on close.
 - Respect `prefers-reduced-motion`: no slide or scale animation when it is set.
 - In an app where retention is opt-in (for example a per-project study mode), show the popover and corner buttons only when it is on.
@@ -349,6 +350,7 @@ Confirm each claim in the running app (or its tests) before reporting:
 - [ ] The popover closes with Esc, a backdrop click and the close button; focus is trapped while open and returned on close; "Don't show on load" persists and the panel switch turns it back on; no animation under reduced motion.
 - [ ] The progress and diary corner buttons appear on every page, in bottom-right unless that corner is occupied, in which case bottom-left; they do not overlap existing fixed UI (AI panel, chat, toasts) or the Complete button at desktop and iPad widths, and they respect safe-area insets.
 - [ ] The corner buttons have 44px tap targets, accessible names, `aria-expanded`, and open/close by keyboard; Esc closes the panel and returns focus.
+- [ ] The `Show this summary when I open the app` switch is in both the popover and the progress panel, defaults to on, persists, and off really stops the popover on load.
 - [ ] The progress panel shows pace, streak, the 30-day strip, forecast, badges or milestones, reviews due and reminder settings.
 - [ ] The 30-day strip marks active, frozen and missed days with neutral styling (no red, no guilt copy), a legend, and per-day text alternatives.
 - [ ] Unit tests cover the once-per-local-day popover rule and the corner-collision choice.
