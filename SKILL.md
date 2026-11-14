@@ -220,6 +220,17 @@ Add these wherever the app lists lessons, problems, or other completable units. 
 - **(b) Diary button.** Book icon. Opens the diary page or a diary panel.
 - **(c) Highlight button** (non-linear apps, section 3). Glow icon; cycles the highlight.
 
+**Icon circles that expand to a label (required).**
+
+- Collapsed, every corner button is an **icon-only circle, 44px or larger** (46px in the shared core). No visible text except the Streak button's `(N)` count, so the stack stays small.
+- On **hover, keyboard focus or click/tap**, a button **expands smoothly** (width and label opacity, about 250ms, ease-out) to show its label: `Streak 3 days`, `Diary`, `Highlight: learned` / `Highlight: not learned` / `Highlight: off`. It grows away from the screen edge.
+- **Only one button is expanded at a time.** Expanding one collapses the others. A button collapses on mouseleave or blur after a short delay (about 250–300ms), and on a tap outside the stack.
+- **Touch:** the first tap expands the label and does nothing else; a second tap on the same (expanded) button acts. Mouse click and keyboard Enter/Space act at once (hover or focus has already expanded it).
+- **Keyboard:** focus expands; it stays expanded while focused.
+- **aria-label always holds the full label** plus the action (`Streak 3 days. Open pace, streak and milestones`, `Diary: every item you have completed`, `Highlight: learned. Click to highlight cards not yet learned`), so the collapsed state is never unlabeled. The visible label is `aria-hidden`.
+- **Reduced motion:** labels switch instantly (no width or opacity transition).
+- Shared core: v16+ does all of this (`.rt-xb`, `.rt-ic`, `.rt-lbl`, `.rt-count[data-rt-tone]`, `data-rt-open`, `streakTone`). A hand port (React, Vue) must match the same behaviour and attributes.
+
 Placement rules:
 
 - **Welcome popover vs. the app's own modal.** Never stack the popover on top of the app's own modal, such as a first-run `<dialog>` or a sign-in sheet. Wait until that modal closes, then show the popover. In e2e tests, close the popover as soon as it appears with an init script, so it cannot block clicks.
@@ -350,6 +361,7 @@ Confirm each claim in the running app (or its tests) before reporting:
 - [ ] The popover closes with Esc, a backdrop click and the close button; focus is trapped while open and returned on close; "Don't show on load" persists and the panel switch turns it back on; no animation under reduced motion.
 - [ ] The progress and diary corner buttons appear on every page, in bottom-right unless that corner is occupied, in which case bottom-left; they do not overlap existing fixed UI (AI panel, chat, toasts) or the Complete button at desktop and iPad widths, and they respect safe-area insets.
 - [ ] The corner buttons have 44px tap targets, accessible names, `aria-expanded`, and open/close by keyboard; Esc closes the panel and returns focus.
+- [ ] Corner buttons are icon circles when collapsed and expand to their label on hover, focus or tap; only one is expanded at a time; the first touch tap only expands and the second acts; aria-label holds the full label; reduced motion switches instantly. Screenshot collapsed and one expanded at desktop and iPad widths.
 - [ ] The `Show this summary when I open the app` switch is in both the popover and the progress panel, defaults to on, persists, and off really stops the popover on load.
 - [ ] The progress panel shows pace, streak, the 30-day strip, forecast, badges or milestones, reviews due and reminder settings.
 - [ ] The 30-day strip marks active, frozen and missed days with neutral styling (no red, no guilt copy), a legend, and per-day text alternatives.
