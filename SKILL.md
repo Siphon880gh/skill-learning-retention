@@ -15,7 +15,9 @@ Do not start a new app with this skill. Adapt the features to the app already in
 
 Read the app before writing code. Record answers; reuse what exists.
 
-**Units.** Find every completable learner-facing item in **every section**, not only one list or path. A unit may be a lesson, guide, chapter, passage stage, video lesson, drill group, academy unit, problem, coaching session, game, or an item in a curated list. If the app has several sections (for example curated lists *and* topic or company lists), every item in every section counts as one unit. How is it defined — JSON, Markdown, a catalog, a database? What is the stable id? What categories or sections does it sit under (a path such as Section > Category)? The same item may appear in several lists: count it **once**, keyed by that stable id. Re-completing an already completed unit counts toward today's pace and updates its `completedAt`, but it does not increase the unique-completed total. What is a module or course (chapter, path, curriculum, level, or a category a forecast can name)?
+**Units.** Find every completable learner-facing item in **every section**, not only one list or path. A unit may be a lesson, guide, chapter, passage stage, video lesson, drill group, academy unit, problem, coaching session, game, or an item in a curated list. If the app has several sections (for example curated lists *and* topic or company lists), every item in every section counts as one unit. How is it defined — JSON, Markdown, a catalog, a database? What is the stable id? What categories or sections does it sit under (a path such as Section > Category)? The same item may appear in several lists: count it **once**, keyed by that stable id. Re-completing an already completed unit is a **review** (section 3, Re-complete / Reviewed): it counts half a unit toward today's pace and updates its `completedAt`, but it does not increase the unique-completed total. What is a module or course (chapter, path, curriculum, level, or a category a forecast can name)?
+
+**Revisiting.** Decide whether the app lets a learner revisit a finished item: re-read a guide, re-practice a word, re-solve a problem, re-watch a video, retake a check. If it does (almost every non-linear app, and any app with a retake or practice-again mode), the review rule in section 3 applies and the completed button stays actionable as **Mark reviewed**. Only an item that cannot meaningfully be done again (a one-time setup step, a certificate) keeps a plain "Completed" state; set `review: false` on that card. Record the decision and the reason per app.
 
 **Completion today.** Search for an explicit complete control (`Mark complete`, `Mark done`, `Mark Read complete`, and similar). Also search for implicit completion: block-expanded, `_viewed`, `guideRead`, "visited", quiz submitted, walk finished, `masteredAt`. Note the difference: implicit signals may stay as a progress percentage, but retention (pace, streak, forecast, "done for today") must use an explicit completion event.
 
@@ -83,12 +85,30 @@ Completion rules:
 
 - **Scroll, time on page, opening the lesson, and expanding a section never complete the unit for retention.** Existing implicit read-tracking may still feed a completion *percentage*; it must not set `completedAt`.
 - Clicking **Mark complete** writes `completedAt`, title, and category path to the completion log, appends history, updates `lastCompletedAt` / `lastUnitId`, then refreshes pace, streak, forecast, badges, days-ago badges, category recency, and the today state.
-- Re-completing a unit that is already in `completions` updates its `completedAt` and today's pace, and may append a history row. It does not increase the unique-completed total.
+- Re-completing a unit that is already in `completions` is a review (see Re-complete / Reviewed below). It updates `completedAt` and adds half a unit to today's pace. It does not increase the unique-completed total.
 - A quiz or drill pass may also complete the item, but **the button is always visible** on quizzes and drills too, so the learner can complete without passing or see the completed state.
 - If the lesson has a quiz or check-yourself questions, **passing that quiz may also complete the lesson** (same `completedAt` write, `source: "quiz"`, optional score). Define "pass" as the app already does (all answered correctly, or a stated pass mark). A failed quiz does not complete the lesson; missed items go to spaced review.
 - A standalone quiz unit (chapter practice, mock, daily quiz) completes when the user finishes and meets the app's pass rule, or when they explicitly mark it complete if there is no pass rule.
 - The button is a real `<button type="button">`, keyboard reachable, with a clear accessible name. After completion, replace it with a quiet "Completed" state and a days-ago badge (`today` or `1d`, with a full-date tooltip). Allow undo only if the app already has a comparable undo; otherwise leave it done.
 - Do not auto-complete when the user clicks Continue to the next lesson.
+
+### Re-complete / Reviewed (half credit, required where items can be revisited)
+
+In apps where lessons can be revisited (section 1, Revisiting), a completed item's Complete button stays actionable.
+- **Button states** (core `reviewState` and `reviewLabel`):
+  - `open`: the normal Complete label (`Mark complete`, `Mark done`, `Mark practiced`).
+  - `done-today`: completed for the first time today. Show `Completed` (or the app's "done today" wording) with no review button; a same-day review earns nothing.
+  - `reviewable`: completed on an earlier day. Show a ghost `Mark reviewed` button and the days-ago badge.
+  - `reviewed-today`: show `Reviewed` (disabled, `aria-disabled`, still focusable text) with a "review it again tomorrow" note. On a later day it returns to `Mark reviewed`, so an item can be reviewed again and again.
+- **Credit.** The first completion is **1.0**. Each review is **0.5** of a lesson toward today's pace, the daily goal, behind-pace, the weekly recap and the "today" totals. At most **one review credit per item per local day**; a second click the same day changes nothing.
+- **Streak.** A review day is an active day for the streak and the 30-day strip.
+- **Unique totals and milestones.** "N lessons completed" milestones, badges like First lesson and First module, progress `done/total`, category recency done counts and the forecast's remaining count all use **unique first completions**. A review never adds to them. The forecast's actual pace also uses first completions, because only those shrink what is left.
+- **Diary.** Each review appends a history row with `review: true` and `credit: 0.5`, and the diary shows it with a `Reviewed` tag. A day header with reviews shows the credited total, for example `2 lessons (2 reviews at half)`.
+- **Numbers.** Round every credited count to the nearest 0.5 (core `half`), and print it with `fmtNum` and `plural`: `1.5 lessons`, `1 lesson`, `0.5 lessons`, `2 lessons`. Never `1.50`, never float noise like `1.4999999`. Only exactly 1 takes the singular.
+- **Messages.** The Today tile shows the credited number (`1.5 of 3 done`), and when any review happened today the tile adds `1.5 lessons today, with 1 review at half credit.`
+- **Rows and top controls.** Row buttons (`Mark done` on a list row) use the same states. On long pages the compact top control shows `Mark reviewed` when the item is reviewable, kept in sync with the bottom card.
+- **Shared core:** v17+ does all of this (`complete` returns `{ review, counted }`, `reviewState`, `reviewLabel`, `credit`, `half`, `fmtNum`, `plural`; cards, top controls and the diary). A hand port (React, TypeScript bridge) must give reviews `review: true` and `credit: 0.5` and dedupe per item per day.
+- **Retakes.** If the app already has a retake or practice-again mode (a check that must be passed again), passing the retake is the review event: log it as a review with half credit instead of a fresh full completion.
 
 **Long pages: put a Complete control at the top and at the bottom.**
 - **When it applies.** An item page is long when it is taller than about **1.5 viewports**. Keep the rule in a pure function, for example `isLongPage(pageHeight, viewportHeight)`, and unit test it.
@@ -132,7 +152,7 @@ Add a **floating highlight button** on every catalog, library or list page that 
 
 **Pace.** The user sets lessons/day and optionally quizzes/day. Default is 1 lesson/day. Changing the pace recalculates the forecast immediately and does not rewrite history.
 
-**Today's count** is completion *events* of that kind since local midnight (device timezone), including re-completions. The unique-completed total and the forecast's remaining count do not double-count those units. "Done for today" means the daily lesson goal is met, and the quiz goal is met if it is greater than 0.
+**Today's count** is the credited completion events of that kind since local midnight (device timezone): 1 for a first completion, 0.5 for a review, at most one review credit per item per day. Show it with halves (`1.5 lessons`). The unique-completed total and the forecast's remaining count do not double-count reviewed units. "Done for today" means the daily lesson goal is met, and the quiz goal is met if it is greater than 0.
 
 **Behind pace, gently.** If the user is behind the *set* pace, show one short note, not a wall of missed days: "You're 2 lessons behind your pace. Catch up, or lower your pace?" Offer those two actions. Never use a red calendar of failures, guilt copy, or a broken-streak splash. A missed week (7 local days with no lesson or quiz completion) is a **quiet reset**: current streak returns to 0, best streak is kept, and the note can say it's a fresh start. Missed days are shown only in the neutral 30-day activity strip (section 11), never as a list or a red calendar.
 
@@ -354,6 +374,11 @@ Confirm each claim in the running app (or its tests) before reporting:
 - [ ] Continue opens the expected next unit; the done-for-today screen appears only after the daily goal is met.
 - [ ] Every section's completable items count as units; the same stable id in two lists is one unit.
 - [ ] Re-completing a unit updates its date and today's pace, and does not increase the unique-completed total.
+- [ ] The detect notes say whether each item type can be revisited, and why. Where it can, a completed item shows `Mark reviewed`, then `Reviewed` today, then `Mark reviewed` again on a later day; rows and top controls follow the same states.
+- [ ] A review counts 0.5 toward today's pace, goal, behind-pace and weekly recap; a first completion counts 1; a second review of the same item on the same day, or a review on the day of the first completion, earns nothing. Unit tested.
+- [ ] Every count shows halves cleanly (`1.5 lessons`, `1 lesson`, `0.5 lessons`), never `1.50` or float noise; `plural` and `fmtNum` are unit tested, and the Today tile shows a `1.5 lessons today` style line after a review.
+- [ ] "N lessons completed" milestones, badges, done/total, category recency and the forecast count unique first completions only; a review day still keeps the streak alive.
+- [ ] Each review appears in the diary with a `Reviewed` tag. Screenshot a `Reviewed` button and a `1.5 lessons` message.
 - [ ] The completion log stores unit id, title, category path, `completedAt`, and an optional score; a flag-only store migrates without dropping entries.
 - [ ] The diary lists completed units newest first, grouped by local day, is filterable by category, links back to each unit, and shows a breadcrumb and a days-ago badge.
 - [ ] A days-ago badge (`today`, `1d`, or `177d`) appears on completed units in lists, search results, and the diary; its tooltip and accessible name use the full date; the count is the whole-day difference in the user's local timezone.
